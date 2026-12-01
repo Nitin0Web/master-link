@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Business Link Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f2ee;font-family:"DM Sans",sans-serif;color:#171717;padding:24px 14px}.wrap{max-width:760px;margin:auto}.card{background:#fff;border:1px solid #e7e3dc;border-radius:20px;padding:22px;margin:14px 0;box-shadow:0 12px 35px #00000008}h1{margin:0 0 5px;font-size:25px}h2{font-size:18px;margin:0 0 14px}.muted{color:#777;font-size:13px;line-height:1.5}label{display:block;font-size:13px;font-weight:700;margin:12px 0 5px}input,textarea,select{width:100%;padding:11px;border:1px solid #ddd8cf;border-radius:10px;font:inherit;background:white}textarea{min-height:65px;resize:vertical}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.btn{padding:11px 15px;border:0;border-radius:10px;background:#171717;color:white;font-weight:700;cursor:pointer;margin-top:12px}.light{background:#eeeae3;color:#222}.danger{background:#fff0ef;color:#a32d25}.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.category{border:1px solid #e7e3dc;border-radius:14px;padding:15px;margin:12px 0}.promptrow{display:flex;gap:8px;margin:8px 0}.promptrow input{flex:1}.promptrow button{border:0;border-radius:9px;padding:8px 11px;cursor:pointer}.hidden{display:none!important}.status{font-size:13px;margin-top:10px;color:#46744a}.err{color:#b42318}.qr{text-align:center}.qr canvas,.qr img{margin:12px auto;max-width:220px}a{color:inherit}@media(max-width:560px){.grid{grid-template-columns:1fr}.card{padding:17px}}
+</style></head><body><div class="wrap">
+<header><h1>Business Link Admin</h1><p class="muted">Manage your master link, social links and business-specific review prompts.</p></header>
+<section class="card" id="loginCard"><h2>Admin login</h2><label>Email</label><input id="email" type="email" autocomplete="username"><label>Password</label><input id="password" type="password" autocomplete="current-password"><button class="btn" id="loginBtn">Sign in</button><p id="loginStatus" class="muted"></p></section>
+<div id="dashboard" class="hidden">
+  <section class="card"><div class="row"><h2>Business profile & links</h2><button class="btn light" id="logoutBtn">Sign out</button></div>
+    <label>Business name</label><input id="businessName" placeholder="e.g. Maharani Beauty Parlour">
+    <label>Short description</label><textarea id="description" placeholder="Welcome to our business"></textarea>
+    <div class="grid"><div><label>Google Review URL</label><input id="googleUrl" placeholder="https://g.page/r/.../review"></div><div><label>Instagram URL</label><input id="instagramUrl" placeholder="https://instagram.com/yourpage"></div></div>
+    <label>WhatsApp number (with country code, digits only)</label><input id="whatsapp" placeholder="919876543210">
+    <button class="btn" id="saveProfile">Save profile</button><p class="muted" id="profileStatus"></p>
+  </section>
+  <section class="card"><h2>Business categories & AI prompts</h2><p class="muted">Create different prompt sets for each type of business. These questions are shown to customers on the public master link.</p>
+    <div class="grid"><div><label>New category name</label><input id="newCategory" placeholder="e.g. Beauty Parlour"></div><div><label>Writing tone</label><select id="newTone"><option>Natural and friendly</option><option>Professional</option><option>Simple and conversational</option></select></div></div>
+    <button class="btn light" id="addCategory">+ Add category</button><div id="categories"></div>
+    <button class="btn" id="saveCategories">Save all categories & prompts</button><p class="muted" id="categoryStatus"></p>
+  </section>
+  <section class="card qr"><h2>Master link QR code</h2><p class="muted">Deploy this website first. Then copy your public website URL below to create its QR code.</p><input id="publicUrl" placeholder="https://yourusername.github.io/your-repo/"><button class="btn" id="makeQr">Generate QR</button><div id="qrArea"></div><p class="muted">After generating, right-click the QR image to save it.</p></section>
+</div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script><script type="module" src="./js/admin.js"></script></body></html>
