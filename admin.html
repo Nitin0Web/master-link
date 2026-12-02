@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Master Links | Admin Panel</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:22px 14px;background:#f4f2ee;color:#171717;font-family:Arial,sans-serif}
+.wrap{max-width:800px;margin:auto}h1{margin:0 0 6px}h2{font-size:19px}
+.card{background:white;border:1px solid #e7e3dc;border-radius:18px;padding:20px;margin:14px 0}
+label{display:block;font-weight:bold;font-size:13px;margin:12px 0 5px}
+input,textarea{width:100%;padding:12px;border:1px solid #ddd8cf;border-radius:10px;font:inherit}
+textarea{min-height:75px;resize:vertical}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.muted{font-size:13px;color:#777;line-height:1.5}.btn{padding:12px 16px;border:0;border-radius:10px;background:#171717;color:white;font-weight:bold;cursor:pointer;margin:10px 6px 0 0}
+.btn:disabled{opacity:.5}.light{background:#eeeae3;color:#222}.danger{background:#b42318}.hidden{display:none!important}
+.status{color:#46744a;font-size:13px}.err{color:#b42318;font-size:13px}
+.businessrow{border:1px solid #e7e3dc;border-radius:12px;padding:13px;margin:9px 0;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.businessrow small{display:block;color:#777;word-break:break-all;margin-top:5px}
+.logo-preview{width:100px;height:100px;object-fit:contain;border:1px dashed #ccc;border-radius:14px;padding:8px;margin-top:12px;background:#fafafa}
+@media(max-width:560px){.grid{grid-template-columns:1fr}.businessrow{display:block}}
+</style></head><body><div class="wrap">
+<h1>Master Links Admin</h1><p class="muted">Manage all your business links from one dashboard.</p>
+<section class="card" id="loginCard"><h2>Admin Login</h2>
+<label>Email</label><input id="email" type="email" placeholder="Enter admin email">
+<label>Password</label><input id="password" type="password" placeholder="Enter password">
+<button class="btn" id="loginBtn">Sign In</button><p id="loginStatus" class="muted"></p></section>
+<div id="dashboard" class="hidden">
+<section class="card"><h2>Your Businesses</h2><button class="btn light" id="logoutBtn">Sign Out</button><div id="businessList">Loading businesses...</div></section>
+<section class="card"><h2 id="editorTitle">Create a New Business</h2>
+<label>Business Name</label><input id="businessName" placeholder="Maharani Beauty Parlour">
+<label>Short Link ID</label><input id="slug" placeholder="maharani-beauty-parlour">
+<p class="muted">Use lowercase letters, numbers and hyphens.</p>
+<label>Business Description</label><textarea id="description" placeholder="Write about your business"></textarea>
+<label>Business Logo</label><input id="logoFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
+<p class="muted">PNG, JPG, WEBP or GIF. Maximum size: 2 MB.</p>
+<img id="logoPreview" class="logo-preview hidden" alt="Business logo preview">
+<button class="btn light hidden" id="removeLogo" type="button">Remove Logo</button>
+<div class="grid"><div><label>Google Review URL</label><input id="googleUrl" type="url" placeholder="https://..."></div>
+<div><label>Instagram URL</label><input id="instagramUrl" type="url" placeholder="https://instagram.com/..."></div></div>
+<label>WhatsApp Number (country code + number)</label><input id="whatsapp" inputmode="numeric" placeholder="919876543210">
+<button class="btn" id="saveProfile">Save Business Profile</button><button class="btn light" id="newBusiness">Create Another</button>
+<p id="profileStatus" class="muted"></p></section>
+<section class="card"><h2>Generate Master Link</h2><p class="muted">Generate a unique shareable link for the selected business.</p>
+<div id="selectedLink" class="muted">Save or select a business first.</div>
+<button class="btn" id="makeLink">Generate Link</button><input id="generatedLink" class="hidden" type="text" readonly>
+<button class="btn light hidden" id="copyLink">Copy Link</button><button class="btn light hidden" id="openLink">Open Link</button>
+<p id="linkStatus" class="muted"></p></section></div></div>
+<script type="module" src="./js/admin.js"></script></body></html>

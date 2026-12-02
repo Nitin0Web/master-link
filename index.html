@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Business Links</title>
+<script>const p=new URLSearchParams(location.search);if(!p.get("b"))location.replace("./admin.html");</script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f2ee;color:#171717;font:16px Arial;padding:24px 14px}
+.panel{max-width:500px;margin:auto;background:white;border:1px solid #e8e5df;border-radius:22px;padding:25px;box-shadow:0 15px 45px #0001}
+.brand{text-align:center}.logo{width:104px;height:104px;object-fit:contain;border-radius:20px;margin:0 auto 14px;display:block;background:#faf9f6}
+.mark{margin:0 auto 14px;width:60px;height:60px;border-radius:18px;background:#171717;color:white;display:grid;place-items:center;font-size:24px;font-weight:bold}
+h1{font-size:25px}.muted{color:#777;line-height:1.5;font-size:14px}.links{display:grid;gap:12px;margin:26px 0 8px}
+.link{padding:15px;border:1px solid #e8e5df;border-radius:14px;text-decoration:none;color:#171717;font-weight:bold;display:flex;gap:13px;align-items:center}
+.link:hover{background:#faf9f6}.brand-icon{width:25px;height:25px;object-fit:contain;flex:0 0 25px}.arrow{margin-left:auto;font-size:22px;color:#888}
+.hidden{display:none!important}.error{padding:15px;background:#fff2f0;border-radius:12px;color:#922}
+</style></head><body><main class="panel">
+<header class="brand"><img id="businessLogo" class="logo hidden" alt="Business logo"><div class="mark" id="mark">B</div>
+<h1 id="businessName">Business Links</h1><p class="muted" id="description">Connect with our business.</p></header>
+<div id="missing" class="error hidden">This business link is missing or unavailable. Please check the URL.</div>
+<nav class="links">
+<a class="link hidden" id="googleLink" target="_blank" rel="noopener"><img class="brand-icon" src="https://cdn.simpleicons.org/google/4285F4" alt="">Google Review <span class="arrow">›</span></a>
+<a class="link hidden" id="whatsappLink" target="_blank" rel="noopener"><img class="brand-icon" src="https://cdn.simpleicons.org/whatsapp/25D366" alt="">WhatsApp <span class="arrow">›</span></a>
+<a class="link hidden" id="instagramLink" target="_blank" rel="noopener"><img class="brand-icon" src="https://cdn.simpleicons.org/instagram/E4405F" alt="">Instagram <span class="arrow">›</span></a>
+</nav></main><script type="module" src="./js/public.js"></script></body></html>
