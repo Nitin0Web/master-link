@@ -6,7 +6,8 @@ import {
   doc,
   getDoc,
   getDocs,
-  setDoc
+  setDoc,
+  deleteDoc
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
 import {
@@ -120,6 +121,12 @@ async function list() {
           Edit
         </button>
 
+        <button class="btn"
+          style="background:#b42318"
+          data-delete="${esc(business.slug)}">
+          Delete
+        </button>
+
         <a href="${esc(publicUrl(business.slug))}"
           target="_blank" rel="noopener">
           Open Link ↗
@@ -199,13 +206,12 @@ $("logoutBtn").onclick = async () => {
   try {
     await signOut(auth);
   } catch (error) {
-    console.error(error);
+    console.error("Logout error:", error);
   }
 };
 
 // AUTHENTICATION
 onAuthStateChanged(auth, async user => {
-
   if (!user) {
     $("loginCard").classList.remove("hidden");
     $("dashboard").classList.add("hidden");
@@ -239,24 +245,67 @@ onAuthStateChanged(auth, async user => {
     clear();
 
   } catch (error) {
-    console.error("Auth error:", error);
+    console.error("Authentication error:", error);
     msg("loginStatus", error.message, true);
   }
 });
 
-// EDIT BUSINESS
-$("businessList").onclick = event => {
-  const slug = event.target.dataset.edit;
+// BUSINESS LIST ACTIONS: EDIT AND DELETE
+$("businessList").onclick = async event => {
 
-  if (slug) {
-    load(slug);
+  const editSlug = event.target.dataset.edit;
+  const deleteSlug = event.target.dataset.delete;
+
+  if (editSlug) {
+    await load(editSlug);
+    return;
+  }
+
+  if (deleteSlug) {
+
+    const confirmed = confirm(
+      "Are you sure you want to permanently delete this business and its Master Link? This action cannot be undone."
+    );
+
+    if (!confirmed) return;
+
+    const deleteButton = event.target;
+    deleteButton.disabled = true;
+
+    try {
+      await deleteDoc(
+        doc(db, "businessPages", deleteSlug)
+      );
+
+      if (current === deleteSlug) {
+        clear();
+      }
+
+      await list();
+
+      msg(
+        "profileStatus",
+        "Business and Master Link deleted successfully!"
+      );
+
+    } catch (error) {
+      console.error("Delete error:", error);
+
+      msg(
+        "profileStatus",
+        (error.code || "Error") + ": " + error.message,
+        true
+      );
+
+      deleteButton.disabled = false;
+    }
   }
 };
 
 // CREATE ANOTHER BUSINESS
 $("newBusiness").onclick = clear;
 
-// AUTO SLUG
+// AUTOMATIC SLUG
 $("businessName").oninput = () => {
   if (!current && !$("slug").dataset.manual) {
     $("slug").value = slugify(
@@ -265,6 +314,7 @@ $("businessName").oninput = () => {
   }
 };
 
+// MANUAL SLUG
 $("slug").oninput = () => {
   $("slug").dataset.manual = "1";
   $("slug").value = slugify($("slug").value);
@@ -386,7 +436,7 @@ $("makeLink").onclick = () => {
   );
 };
 
-// COPY LINK
+// COPY MASTER LINK
 $("copyLink").onclick = async () => {
 
   const url = $("generatedLink").value;
@@ -408,7 +458,7 @@ $("copyLink").onclick = async () => {
   }
 };
 
-// OPEN LINK
+// OPEN MASTER LINK
 $("openLink").onclick = () => {
 
   const url = $("generatedLink").value;
