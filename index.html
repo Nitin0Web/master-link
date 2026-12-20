@@ -8,8 +8,8 @@
 <title>Business Links</title>
 
 <script>
-const p=new URLSearchParams(location.search);
-if(!p.get("b"))location.replace("./admin.html");
+const p = new URLSearchParams(location.search);
+if (!p.get("b")) location.replace("./admin.html");
 </script>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -44,11 +44,7 @@ body{
   align-items:center
 }
 
-.shell{
-  width:100%;
-  max-width:470px;
-  margin:auto
-}
+.shell{width:100%;max-width:470px;margin:auto}
 
 .panel{
   position:relative;
@@ -71,18 +67,26 @@ body{
 
 .brand{text-align:center}
 
-/* UPDATED CIRCULAR BUSINESS LOGO */
-.logo{
+/* Circular logo frame */
+.logo-frame{
   width:144px;
   height:144px;
-  object-fit:contain;
-  border-radius:50%;
   margin:0 auto 20px;
+  border-radius:50%;
+  overflow:hidden;
   display:block;
   background:#fff;
-  padding:10px;
-  box-shadow:0 12px 35px #0006;
-  border:3px solid rgba(255,255,255,.2)
+  border:3px solid rgba(255,255,255,.2);
+  box-shadow:0 12px 35px #0006
+}
+
+.logo{
+  width:100%;
+  height:100%;
+  display:block;
+  object-fit:contain;
+  border-radius:50%;
+  transform-origin:center center
 }
 
 .mark{
@@ -186,15 +190,8 @@ h1{
   letter-spacing:.25px
 }
 
-.footer strong{
-  color:#c3baff;
-  font-weight:700
-}
-
-.footer .spark{
-  color:#9587ef;
-  margin:0 5px
-}
+.footer strong{color:#c3baff;font-weight:700}
+.footer .spark{color:#9587ef;margin:0 5px}
 
 .fade{animation:rise .55s ease both}
 
@@ -205,10 +202,7 @@ h1{
 
 @media(max-width:420px){
   body{padding:20px 12px}
-  .panel{
-    padding:29px 19px 22px;
-    border-radius:25px
-  }
+  .panel{padding:29px 19px 22px;border-radius:25px}
   h1{font-size:24px}
 }
 </style>
@@ -221,7 +215,9 @@ h1{
 <header class="brand">
 <p class="eyebrow">WELCOME</p>
 
-<img id="businessLogo" class="logo hidden" alt="Business logo">
+<div id="businessLogoFrame" class="logo-frame hidden">
+<img id="businessLogo" class="logo" alt="Business logo">
+</div>
 
 <div class="mark" id="mark">B</div>
 
@@ -261,7 +257,6 @@ Get Directions <span class="arrow">›</span>
 <footer class="footer">
 Powered by <strong>Nitin Creatives</strong><span class="spark">✦</span>
 </footer>
-
 </div>
 
 <script type="module" src="./js/public.js"></script>
