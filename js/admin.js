@@ -3,8 +3,12 @@ import { db, auth } from "./firebase.js";
 import { uploadBusinessLogo } from "./cloudinary.js";
 
 import {
-  collection, doc, getDoc, getDocs,
-  setDoc, deleteDoc
+  collection,
+  doc,
+  getDoc,
+  getDocs,
+  setDoc,
+  deleteDoc
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
 import {
@@ -13,419 +17,398 @@ import {
   signOut
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
 
+
+/* ==============================
+   BASIC SETTINGS
+============================== */
+
 const $ = id => document.getElementById(id);
 
 let current = null;
 let currentLogoUrl = "";
 let currentLogoPublicId = "";
-let removeLogoRequested = false;
-let logoObjectUrl = "";
+let previewObjectUrl = "";
 
-let logoAdjust = { zoom: 100, x: 0, y: 0 };
-
-const base = location.origin + location.pathname.replace(/admin\.html$/, "");
-const publicUrl = slug => base + "?b=" + encodeURIComponent(slug);
-
-const msg = (id, text, error=false) => {
-  $(id).textContent = text;
-  $(id).className = error ? "muted err" : "muted status";
+let logoAdjust = {
+  zoom: 100,
+  x: 0,
+  y: 0
 };
 
-const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({
-  "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
-}[c]));
+const base = location.origin +
+  location.pathname.replace(/admin\.html$/, "");
 
-const slugify = value => value.toLowerCase().trim()
-  .replace(/[^a-z0-9]+/g, "-")
-  .replace(/^-|-$/g, "")
-  .slice(0,70);
+const publicUrl = slug =>
+  base + "?b=" + encodeURIComponent(slug);
 
-function defaultAdjust() {
-  return { zoom: 100, x: 0, y: 0 };
+
+function message(id, text, error = false) {
+  const el = $(id);
+  if (!el) return;
+
+  el.textContent = text;
+  el.style.color = error ? "#dc3545" : "#555";
 }
 
-function cleanAdjust(value) {
-  const a = value || {};
-  return {
-    zoom: Math.min(250, Math.max(100, Number(a.zoom) || 100)),
-    x: Math.min(50, Math.max(-50, Number(a.x) || 0)),
-    y: Math.min(50, Math.max(-50, Number(a.y) || 0))
-  };
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  }[char]));
 }
+
+
+function slugify(value) {
+  return value
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "")
+    .slice(0, 70);
+}
+
+
+/* ==============================
+   LOGO ADJUSTMENT
+============================== */
 
 function updateLogoPreview() {
-  const image = $("logoPreview");
+  const zoom = Number($("logoZoom").value);
+  const x = Number($("logoX").value);
+  const y = Number($("logoY").value);
 
-  image.style.transform =
-    `translate(${logoAdjust.x}%, ${logoAdjust.y}%) scale(${logoAdjust.zoom / 100})`;
+  logoAdjust = { zoom, x, y };
 
-  $("logoZoom").value = logoAdjust.zoom;
-  $("logoX").value = logoAdjust.x;
-  $("logoY").value = logoAdjust.y;
+  $("zoomValue").textContent = zoom + "%";
+  $("xValue").textContent = x;
+  $("yValue").textContent = y;
 
-  $("zoomValue").textContent = logoAdjust.zoom + "%";
-  $("xValue").textContent = logoAdjust.x;
-  $("yValue").textContent = logoAdjust.y;
+  $("logoPreview").style.transform =
+    `translate(${x}px, ${y}px) scale(${zoom / 100})`;
 }
 
-function setAdjustments(value) {
-  logoAdjust = cleanAdjust(value);
 
-  $("logoZoom").value = logoAdjust.zoom;
-  $("logoX").value = logoAdjust.x;
-  $("logoY").value = logoAdjust.y;
+function showLogo(url) {
+  const img = $("logoPreview");
+  const placeholder = $("logoPlaceholder");
+
+  if (url) {
+    img.src = url;
+    img.style.display = "block";
+    placeholder.style.display = "none";
+    updateLogoPreview();
+  } else {
+    img.removeAttribute("src");
+    img.style.display = "none";
+    placeholder.style.display = "block";
+  }
+}
+
+
+function resetLogoAdjust() {
+  $("logoZoom").value = 100;
+  $("logoX").value = 0;
+  $("logoY").value = 0;
 
   updateLogoPreview();
 }
 
-function showLogo(url) {
-  const editor = $("logoEditor");
 
-  if (url) {
-    $("logoPreview").src = url;
-    editor.classList.remove("hidden");
-    updateLogoPreview();
-  } else {
-    $("logoPreview").removeAttribute("src");
-    editor.classList.add("hidden");
-  }
-}
+$("logoZoom").addEventListener("input", updateLogoPreview);
+$("logoX").addEventListener("input", updateLogoPreview);
+$("logoY").addEventListener("input", updateLogoPreview);
 
-function releaseObjectUrl() {
-  if (logoObjectUrl) {
-    URL.revokeObjectURL(logoObjectUrl);
-    logoObjectUrl = "";
-  }
-}
+$("resetLogo").addEventListener("click", () => {
+  resetLogoAdjust();
+  message("formStatus", "Logo adjustments reset.");
+});
 
-function clear() {
-  releaseObjectUrl();
 
+/* ==============================
+   CLEAR FORM
+============================== */
+
+function clearForm() {
   current = null;
   currentLogoUrl = "";
   currentLogoPublicId = "";
-  removeLogoRequested = false;
-  logoAdjust = defaultAdjust();
 
-  $("editorTitle").textContent = "Create a New Business";
+  if (previewObjectUrl) {
+    URL.revokeObjectURL(previewObjectUrl);
+    previewObjectUrl = "";
+  }
+
+  $("formTitle").textContent = "Add New Business";
 
   [
-    "businessName", "slug", "description", "googleUrl",
-    "instagramUrl", "mapUrl", "whatsapp"
-  ].forEach(id => $(id).value = "");
+    "businessName",
+    "slug",
+    "description",
+    "googleUrl",
+    "instagramUrl",
+    "mapUrl",
+    "whatsapp"
+  ].forEach(id => {
+    $(id).value = "";
+  });
 
   $("slug").disabled = false;
   delete $("slug").dataset.manual;
 
   $("logoFile").value = "";
-  setAdjustments(defaultAdjust());
+
+  resetLogoAdjust();
   showLogo("");
 
-  $("selectedLink").textContent = "Save or select a business first.";
-  $("generatedLink").value = "";
-  $("generatedLink").classList.add("hidden");
-  $("copyLink").classList.add("hidden");
-  $("openLink").classList.add("hidden");
-
-  $("profileStatus").textContent = "";
-  $("linkStatus").textContent = "";
+  message("formStatus", "Form cleared.");
 }
 
-async function list() {
-  const snap = await getDocs(collection(db, "businessPages"));
-  $("businessList").innerHTML = "";
 
-  const items = snap.docs.map(d => ({
-    ...d.data(),
-    slug: d.id
-  })).sort((a,b) =>
-    (a.businessName || "").localeCompare(b.businessName || "")
-  );
+$("clearForm").addEventListener("click", clearForm);
 
-  if (!items.length) {
-    $("businessList").textContent = "No businesses yet. Create one below.";
-    return;
-  }
 
-  items.forEach(x => {
-    const row = document.createElement("div");
-    row.className = "businessrow";
+/* ==============================
+   LOGO FILE SELECTION
+============================== */
 
-    row.innerHTML = `
-      <div>
-        <b>${esc(x.businessName || x.slug)}</b>
-        <small>${esc(publicUrl(x.slug))}</small>
-      </div>
-      <div>
-        <button class="btn light" data-edit="${esc(x.slug)}">Edit</button>
-        <button class="btn danger" data-delete="${esc(x.slug)}">Delete</button>
-        <a href="${esc(publicUrl(x.slug))}" target="_blank" rel="noopener">Open Link ↗</a>
-      </div>
-    `;
+$("logoFile").addEventListener("change", () => {
+  const file = $("logoFile").files[0];
 
-    $("businessList").append(row);
-  });
-}
+  if (!file) return;
 
-async function load(slug) {
-  try {
-    msg("profileStatus", "Loading business...");
-
-    const snap = await getDoc(doc(db, "businessPages", slug));
-
-    if (!snap.exists()) {
-      msg("profileStatus", "Business not found.", true);
-      return;
-    }
-
-    const d = snap.data();
-
-    releaseObjectUrl();
-
-    current = slug;
-    currentLogoUrl = d.logoUrl || "";
-    currentLogoPublicId = d.logoPublicId || "";
-    removeLogoRequested = false;
-
-    logoAdjust = cleanAdjust(d.logoAdjust);
-
-    $("editorTitle").textContent = "Edit: " + (d.businessName || slug);
-
-    $("businessName").value = d.businessName || "";
-    $("slug").value = slug;
-    $("slug").disabled = true;
-
-    $("description").value = d.description || "";
-    $("googleUrl").value = d.googleUrl || "";
-    $("instagramUrl").value = d.instagramUrl || "";
-    $("mapUrl").value = d.mapUrl || "";
-    $("whatsapp").value = d.whatsapp || "";
-
+  if (!file.type.startsWith("image/")) {
     $("logoFile").value = "";
-
-    setAdjustments(logoAdjust);
-    showLogo(currentLogoUrl);
-
-    $("selectedLink").innerHTML =
-      `Master link: <a href="${esc(publicUrl(slug))}" target="_blank" rel="noopener">${esc(publicUrl(slug))}</a>`;
-
-    $("generatedLink").classList.add("hidden");
-    $("copyLink").classList.add("hidden");
-    $("openLink").classList.add("hidden");
-
-    msg("profileStatus", "Business loaded successfully.");
-
-  } catch(e) {
-    console.error(e);
-    msg("profileStatus", (e.code || "Error") + ": " + e.message, true);
+    message("formStatus", "Please select a valid image.", true);
+    return;
   }
-}
 
-/* Upload logo and show live preview */
-$("logoFile").onchange = () => {
-  const f = $("logoFile").files[0];
-  if (!f) return;
-
-  if (!f.type.startsWith("image/")) {
+  if (file.size > 2 * 1024 * 1024) {
     $("logoFile").value = "";
-    msg("profileStatus", "Select an image file.", true);
+    message("formStatus", "Logo must be 2 MB or smaller.", true);
     return;
   }
 
-  if (f.size > 2 * 1024 * 1024) {
+  const allowed = [
+    "image/jpeg",
+    "image/png",
+    "image/webp"
+  ];
+
+  if (!allowed.includes(file.type)) {
     $("logoFile").value = "";
-    msg("profileStatus", "Logo must be 2 MB or smaller.", true);
+    message("formStatus", "Only JPG, PNG and WEBP images are supported.", true);
     return;
   }
 
-  releaseObjectUrl();
-
-  removeLogoRequested = false;
-  logoAdjust = defaultAdjust();
-
-  logoObjectUrl = URL.createObjectURL(f);
-
-  setAdjustments(defaultAdjust());
-  showLogo(logoObjectUrl);
-
-  msg("profileStatus", "Logo selected. Adjust it and save your profile.");
-};
-
-/* Live adjustment controls */
-$("logoZoom").oninput = () => {
-  logoAdjust.zoom = Number($("logoZoom").value);
-  updateLogoPreview();
-};
-
-$("logoX").oninput = () => {
-  logoAdjust.x = Number($("logoX").value);
-  updateLogoPreview();
-};
-
-$("logoY").oninput = () => {
-  logoAdjust.y = Number($("logoY").value);
-  updateLogoPreview();
-};
-
-/* Reset logo position */
-$("resetLogo").onclick = () => {
-  setAdjustments(defaultAdjust());
-  msg("profileStatus", "Logo adjustments reset. Save to apply changes.");
-};
-
-/* Remove logo */
-$("removeLogo").onclick = () => {
-  removeLogoRequested = true;
-
-  releaseObjectUrl();
-
-  currentLogoUrl = "";
-  currentLogoPublicId = "";
-
-  $("logoFile").value = "";
-  showLogo("");
-
-  logoAdjust = defaultAdjust();
-
-  msg("profileStatus", "Logo will be removed when you save.");
-};
-
-/* Login */
-$("loginBtn").onclick = async () => {
-  msg("loginStatus", "Signing in...");
-
-  try {
-    await signInWithEmailAndPassword(
-      auth,
-      $("email").value.trim(),
-      $("password").value
-    );
-  } catch(e) {
-    msg("loginStatus", e.message, true);
-  }
-};
-
-$("logoutBtn").onclick = async () => {
-  try {
-    await signOut(auth);
-  } catch(e) {
-    console.error(e);
-  }
-};
-
-/* Authentication */
-onAuthStateChanged(auth, async user => {
-  if (!user) {
-    $("loginCard").classList.remove("hidden");
-    $("dashboard").classList.add("hidden");
-    return;
+  if (previewObjectUrl) {
+    URL.revokeObjectURL(previewObjectUrl);
   }
 
-  try {
-    const a = await getDoc(doc(db, "admins", user.uid));
+  previewObjectUrl = URL.createObjectURL(file);
 
-    if (!a.exists() || a.data().enabled !== true) {
-      await signOut(auth);
-      msg("loginStatus", "This account is not authorized as an admin.", true);
-      return;
-    }
+  resetLogoAdjust();
+  showLogo(previewObjectUrl);
 
-    $("loginCard").classList.add("hidden");
-    $("dashboard").classList.remove("hidden");
-
-    await list();
-    clear();
-
-  } catch(e) {
-    msg("loginStatus", (e.code || "Error") + ": " + e.message, true);
-  }
+  message("formStatus", "Logo selected. Adjust it and save your profile.");
 });
 
-/* Edit and delete business */
-$("businessList").onclick = async e => {
-  const edit = e.target.dataset.edit;
-  const del = e.target.dataset.delete;
 
-  if (edit) {
-    await load(edit);
-    return;
-  }
+/* ==============================
+   BUSINESS SLUG
+============================== */
 
-  if (del) {
-    if (!confirm("Permanently delete this business profile? Its public link will stop working.")) return;
-
-    try {
-      await deleteDoc(doc(db, "businessPages", del));
-
-      if (current === del) clear();
-
-      await list();
-      msg("profileStatus", "Business deleted.");
-
-    } catch(err) {
-      console.error(err);
-      msg("profileStatus", (err.code || "Error") + ": " + err.message, true);
-    }
-  }
-};
-
-$("newBusiness").onclick = clear;
-
-$("businessName").oninput = () => {
+$("businessName").addEventListener("input", () => {
   if (!current && !$("slug").dataset.manual) {
     $("slug").value = slugify($("businessName").value);
   }
-};
+});
 
-$("slug").oninput = () => {
+
+$("slug").addEventListener("input", () => {
   $("slug").dataset.manual = "1";
   $("slug").value = slugify($("slug").value);
-};
+});
 
-/* Save business profile */
-$("saveProfile").onclick = async () => {
-  const btn = $("saveProfile");
-  btn.disabled = true;
 
-  msg("profileStatus", "Saving business profile...");
+/* ==============================
+   LOAD BUSINESS LIST
+============================== */
+
+async function loadBusinessList() {
+  const list = $("businessList");
+
+  list.innerHTML = "<p>Loading businesses...</p>";
+
+  try {
+    const snapshot = await getDocs(
+      collection(db, "businessPages")
+    );
+
+    list.innerHTML = "";
+
+    const businesses = snapshot.docs
+      .map(item => ({
+        ...item.data(),
+        slug: item.id
+      }))
+      .sort((a, b) =>
+        (a.businessName || "").localeCompare(
+          b.businessName || ""
+        )
+      );
+
+    if (businesses.length === 0) {
+      list.innerHTML =
+        '<p class="muted">No businesses added yet.</p>';
+      return;
+    }
+
+    businesses.forEach(business => {
+      const row = document.createElement("div");
+      row.className = "business-item";
+
+      row.innerHTML = `
+        <div>
+          <strong>${escapeHTML(business.businessName || business.slug)}</strong>
+          <span class="muted">${escapeHTML(business.slug)}</span>
+        </div>
+
+        <div class="actions">
+          <button class="secondary" data-edit="${escapeHTML(business.slug)}">
+            Edit
+          </button>
+
+          <button class="danger" data-delete="${escapeHTML(business.slug)}">
+            Delete
+          </button>
+        </div>
+      `;
+
+      list.appendChild(row);
+    });
+
+  } catch (error) {
+    console.error(error);
+    list.innerHTML = "";
+    message(
+      "listStatus",
+      "Could not load businesses: " + error.message,
+      true
+    );
+  }
+}
+
+
+/* ==============================
+   LOAD EXISTING BUSINESS
+============================== */
+
+async function loadBusiness(slug) {
+  try {
+    message("formStatus", "Loading business...");
+
+    const snapshot = await getDoc(
+      doc(db, "businessPages", slug)
+    );
+
+    if (!snapshot.exists()) {
+      message("formStatus", "Business not found.", true);
+      return;
+    }
+
+    const data = snapshot.data();
+
+    current = slug;
+
+    currentLogoUrl = data.logoUrl || "";
+    currentLogoPublicId = data.logoPublicId || "";
+
+    $("formTitle").textContent =
+      "Edit: " + (data.businessName || slug);
+
+    $("businessName").value = data.businessName || "";
+    $("slug").value = slug;
+    $("slug").disabled = true;
+
+    $("description").value = data.description || "";
+    $("googleUrl").value = data.googleUrl || "";
+    $("instagramUrl").value = data.instagramUrl || "";
+    $("mapUrl").value = data.mapUrl || "";
+    $("whatsapp").value = data.whatsapp || "";
+
+    $("logoFile").value = "";
+
+    const savedAdjust = data.logoAdjust || {};
+
+    $("logoZoom").value = savedAdjust.zoom ?? 100;
+    $("logoX").value = savedAdjust.x ?? 0;
+    $("logoY").value = savedAdjust.y ?? 0;
+
+    updateLogoPreview();
+    showLogo(currentLogoUrl);
+
+    message("formStatus", "Business loaded successfully.");
+
+  } catch (error) {
+    console.error(error);
+    message("formStatus", error.message, true);
+  }
+}
+
+
+/* ==============================
+   SAVE BUSINESS PROFILE
+============================== */
+
+async function saveBusinessProfile() {
+  const button = $("saveProfile");
+
+  button.disabled = true;
 
   try {
     const name = $("businessName").value.trim();
-    const slug = current || slugify($("slug").value || name);
+
+    const slug = current ||
+      slugify($("slug").value || name);
 
     if (!name || !slug) {
-      msg("profileStatus", "Enter business name and Short Link ID.", true);
+      message("formStatus", "Enter business name and slug.", true);
       return;
     }
 
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
-      msg("profileStatus", "Invalid Short Link ID.", true);
+      message("formStatus", "Invalid business slug.", true);
       return;
     }
 
     if (!current) {
-      const old = await getDoc(doc(db, "businessPages", slug));
+      const existing = await getDoc(
+        doc(db, "businessPages", slug)
+      );
 
-      if (old.exists()) {
-        msg("profileStatus", "This Link ID already exists. Choose another.", true);
+      if (existing.exists()) {
+        message(
+          "formStatus",
+          "This slug already exists. Choose another.",
+          true
+        );
         return;
       }
     }
 
-    const f = $("logoFile").files[0];
-
     let logoUrl = currentLogoUrl;
     let logoPublicId = currentLogoPublicId;
 
-    if (removeLogoRequested) {
-      logoUrl = "";
-      logoPublicId = "";
-    }
+    const file = $("logoFile").files[0];
 
-    if (f) {
-      msg("profileStatus", "Uploading logo to Cloudinary...");
+    if (file) {
+      message("formStatus", "Uploading logo to Cloudinary...");
 
-      const uploaded = await uploadBusinessLogo(f);
+      const uploaded = await uploadBusinessLogo(file);
 
       logoUrl = uploaded.url;
       logoPublicId = uploaded.publicId;
@@ -434,88 +417,230 @@ $("saveProfile").onclick = async () => {
     const data = {
       businessName: name,
       description: $("description").value.trim(),
+
       googleUrl: $("googleUrl").value.trim(),
       instagramUrl: $("instagramUrl").value.trim(),
       mapUrl: $("mapUrl").value.trim(),
+
       whatsapp: $("whatsapp").value.replace(/\D/g, ""),
+
       logoUrl: logoUrl || "",
       logoPublicId: logoPublicId || "",
-      logoAdjust: logoUrl ? cleanAdjust(logoAdjust) : defaultAdjust(),
+
+      logoAdjust: {
+        zoom: Number($("logoZoom").value),
+        x: Number($("logoX").value),
+        y: Number($("logoY").value)
+      },
+
       active: true
     };
 
-    await setDoc(doc(db, "businessPages", slug), data, { merge: true });
+    message("formStatus", "Saving business profile...");
+
+    await setDoc(
+      doc(db, "businessPages", slug),
+      data,
+      { merge: true }
+    );
 
     current = slug;
     currentLogoUrl = logoUrl;
     currentLogoPublicId = logoPublicId;
-    removeLogoRequested = false;
 
     $("slug").value = slug;
     $("slug").disabled = true;
-    $("editorTitle").textContent = "Edit: " + name;
+
+    $("formTitle").textContent = "Edit: " + name;
 
     $("logoFile").value = "";
 
-    releaseObjectUrl();
+    if (previewObjectUrl) {
+      URL.revokeObjectURL(previewObjectUrl);
+      previewObjectUrl = "";
+    }
 
-    setAdjustments(data.logoAdjust);
     showLogo(currentLogoUrl);
 
-    $("selectedLink").innerHTML =
-      `Master link: <a href="${esc(publicUrl(slug))}" target="_blank" rel="noopener">${esc(publicUrl(slug))}</a>`;
+    message(
+      "formStatus",
+      "Business profile and logo adjustments saved successfully!"
+    );
 
-    $("generatedLink").classList.add("hidden");
-    $("copyLink").classList.add("hidden");
-    $("openLink").classList.add("hidden");
+    await loadBusinessList();
 
-    msg("profileStatus", "Business profile and adjusted logo saved successfully!");
+  } catch (error) {
+    console.error(error);
 
-    await list();
-
-  } catch(e) {
-    console.error(e);
-    msg("profileStatus", (e.code || "Error") + ": " + e.message, true);
+    message(
+      "formStatus",
+      (error.code || "Error") + ": " + error.message,
+      true
+    );
 
   } finally {
-    btn.disabled = false;
+    button.disabled = false;
   }
-};
+}
 
-/* Generate link */
-$("makeLink").onclick = () => {
-  if (!current) {
-    alert("Pehle business profile save ya select karo.");
+
+$("saveProfile").addEventListener(
+  "click",
+  saveBusinessProfile
+);
+
+
+/* ==============================
+   SAVE LOGO ADJUSTMENTS
+============================== */
+
+$("saveLogoAdjust").addEventListener("click", async () => {
+  if (!current && !$("businessName").value.trim()) {
+    message(
+      "formStatus",
+      "First enter a business name.",
+      true
+    );
     return;
   }
 
-  const u = publicUrl(current);
+  await saveBusinessProfile();
+});
 
-  $("generatedLink").value = u;
-  $("generatedLink").classList.remove("hidden");
-  $("copyLink").classList.remove("hidden");
-  $("openLink").classList.remove("hidden");
 
-  msg("linkStatus", "Master link ready.");
-};
+/* ==============================
+   BUSINESS EDIT / DELETE
+============================== */
 
-/* Copy link */
-$("copyLink").onclick = async () => {
-  const u = $("generatedLink").value;
-  if (!u) return;
+$("businessList").addEventListener("click", async event => {
+  const editSlug = event.target.dataset.edit;
+  const deleteSlug = event.target.dataset.delete;
+
+  if (editSlug) {
+    await loadBusiness(editSlug);
+    return;
+  }
+
+  if (deleteSlug) {
+    const confirmed = confirm(
+      "Are you sure you want to delete this business?"
+    );
+
+    if (!confirmed) return;
+
+    try {
+      await deleteDoc(
+        doc(db, "businessPages", deleteSlug)
+      );
+
+      if (current === deleteSlug) {
+        clearForm();
+      }
+
+      message("listStatus", "Business deleted successfully.");
+
+      await loadBusinessList();
+
+    } catch (error) {
+      console.error(error);
+
+      message(
+        "listStatus",
+        "Delete failed: " + error.message,
+        true
+      );
+    }
+  }
+});
+
+
+/* ==============================
+   LOGIN
+============================== */
+
+$("loginBtn").addEventListener("click", async () => {
+  const email = $("email").value.trim();
+  const password = $("password").value;
+
+  if (!email || !password) {
+    message("loginStatus", "Enter email and password.", true);
+    return;
+  }
+
+  message("loginStatus", "Signing in...");
 
   try {
-    await navigator.clipboard.writeText(u);
-    msg("linkStatus", "Master link copied!");
+    await signInWithEmailAndPassword(
+      auth,
+      email,
+      password
+    );
 
-  } catch(e) {
-    $("generatedLink").select();
-    msg("linkStatus", "Link selected. Press Ctrl+C to copy.");
+  } catch (error) {
+    console.error(error);
+    message("loginStatus", error.message, true);
   }
-};
+});
 
-/* Open link */
-$("openLink").onclick = () => {
-  const u = $("generatedLink").value;
-  if (u) window.open(u, "_blank", "noopener");
-};
+
+/* ==============================
+   LOGOUT
+============================== */
+
+$("logoutBtn").addEventListener("click", async () => {
+  try {
+    await signOut(auth);
+  } catch (error) {
+    console.error(error);
+  }
+});
+
+
+/* ==============================
+   AUTHENTICATION CHECK
+============================== */
+
+onAuthStateChanged(auth, async user => {
+  if (!user) {
+    $("loginSection").classList.remove("hidden");
+    $("dashboard").classList.add("hidden");
+    return;
+  }
+
+  try {
+    const adminDoc = await getDoc(
+      doc(db, "admins", user.uid)
+    );
+
+    if (
+      !adminDoc.exists() ||
+      adminDoc.data().enabled !== true
+    ) {
+      await signOut(auth);
+
+      message(
+        "loginStatus",
+        "This account is not authorized as an admin.",
+        true
+      );
+
+      return;
+    }
+
+    $("loginSection").classList.add("hidden");
+    $("dashboard").classList.remove("hidden");
+
+    clearForm();
+
+    await loadBusinessList();
+
+  } catch (error) {
+    console.error(error);
+
+    message(
+      "loginStatus",
+      error.message,
+      true
+    );
+  }
+});
