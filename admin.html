@@ -3,182 +3,251 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Master Links | Nitin Creatives Admin</title>
-
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Master Link | Admin Panel</title>
 
 <style>
-*{box-sizing:border-box}
-body{margin:0;padding:38px 16px;background:radial-gradient(ellipse at 12% 0,#28264a 0,transparent 36%),#0a0e18;color:#f5f6fb;font:15px 'DM Sans',sans-serif}
-.wrap{max-width:900px;margin:auto}
-h1{font:800 30px Manrope,sans-serif;letter-spacing:-.8px;margin:0 0 7px}
-h2{font:700 18px Manrope,sans-serif;margin:0 0 15px}
-.wrap>p{margin:0 0 23px}
-.card{background:linear-gradient(145deg,rgba(27,36,57,.94),rgba(15,22,36,.96));border:1px solid rgba(255,255,255,.1);border-radius:21px;padding:23px;margin:15px 0;box-shadow:0 16px 45px #0003}
-.card:first-of-type{max-width:520px}
-label{display:block;color:#cbd3e3;font-weight:700;font-size:12px;margin:14px 0 7px}
-input,textarea{width:100%;padding:13px 14px;border:1px solid rgba(255,255,255,.13);border-radius:12px;background:#0d1422;color:#f7f8fc;font:inherit;outline:none}
-input:focus,textarea:focus{border-color:#9c8eff;box-shadow:0 0 0 3px #9c8eff22}
-input::placeholder,textarea::placeholder{color:#718099}
-textarea{min-height:82px;resize:vertical}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
-.muted{font-size:13px;color:#9aa6bc;line-height:1.55}
-.btn{padding:12px 17px;border:1px solid transparent;border-radius:11px;background:linear-gradient(110deg,#a89aff,#7667d4);color:white;font-weight:800;cursor:pointer;margin:12px 7px 0 0;transition:transform .18s,filter .18s}
-.btn:hover{transform:translateY(-1px);filter:brightness(1.08)}
-.btn:disabled{opacity:.5;cursor:wait}
-.light{background:#222d43;color:#e5e9f3;border-color:#ffffff12}
-.danger{background:#713744;color:#ffe5e8}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:Arial,sans-serif;
+  background:#f4f5f9;
+  color:#202124;
+  padding:20px;
+}
+.container{max-width:850px;margin:auto}
+h1{margin-bottom:8px}
+.subtitle{color:#777;margin-bottom:25px}
+.card{
+  background:white;
+  padding:22px;
+  border-radius:16px;
+  margin-bottom:20px;
+  box-shadow:0 4px 18px #0000000c;
+}
+h2{font-size:19px;margin-bottom:16px}
+label{
+  display:block;
+  font-weight:600;
+  font-size:14px;
+  margin:14px 0 7px;
+}
+input,textarea{
+  width:100%;
+  padding:12px;
+  border:1px solid #ddd;
+  border-radius:9px;
+  font-size:15px;
+  outline:none;
+}
+input:focus,textarea:focus{border-color:#6750e8}
+textarea{resize:vertical;min-height:75px}
+button{
+  padding:12px 17px;
+  border:0;
+  border-radius:9px;
+  background:#6750e8;
+  color:white;
+  font-weight:600;
+  cursor:pointer;
+}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.secondary{background:#eceafa;color:#5540ce}
+button.danger{background:#dc3545}
+button.dark{background:#252525}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
 .hidden{display:none!important}
-.status{color:#9de0b0;font-size:13px}
-.err{color:#ff9da9;font-size:13px}
-.businessrow{border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:14px;margin:10px 0;display:flex;justify-content:space-between;align-items:center;gap:12px;background:#ffffff05}
-.businessrow small{display:block;color:#9aa6bc;word-break:break-all;margin-top:5px}
-.businessrow a{color:#c1b8ff;font-size:13px}
+.status{margin-top:12px;font-size:14px;white-space:pre-wrap}
+.business-item{
+  border:1px solid #eee;
+  border-radius:10px;
+  padding:14px;
+  margin-top:10px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+}
+.business-item strong{display:block;margin-bottom:5px}
+.muted{color:#777;font-size:13px}
 
-/* Logo editor */
-.logo-editor{margin-top:18px;padding:18px;border:1px solid #ffffff18;border-radius:16px;background:#090f1d}
-.logo-preview-frame{width:170px;height:170px;border-radius:50%;overflow:hidden;background:#fff;border:3px solid #a99aff;display:grid;place-items:center;margin:15px auto;box-shadow:0 12px 35px #0005}
-.logo-preview{width:100%;height:100%;object-fit:contain;display:block;transform-origin:center center}
-.adjust-title{text-align:center;font-weight:800;margin:12px 0}
-.adjust-control{margin:17px 0}
-.adjust-control label{display:flex;justify-content:space-between;gap:10px}
-.adjust-control input[type=range]{padding:0;border:0;background:transparent;box-shadow:none;accent-color:#a99aff;cursor:pointer}
-.adjust-buttons{display:flex;gap:8px;flex-wrap:wrap}
-.adjust-buttons .btn{flex:1}
-.editor-hint{text-align:center;font-size:12px;color:#9aa6bc;line-height:1.5}
-
-.section-kicker{color:#b6aaff;font-size:10px;letter-spacing:1.8px;font-weight:800;text-transform:uppercase;margin-bottom:8px}
-.powered{margin-top:25px;text-align:center;color:#76829a;font-size:12px}
-.powered strong{color:#c1b8ff}
-
-@media(max-width:600px){
-body{padding:24px 12px}
-.grid{grid-template-columns:1fr}
-.businessrow{display:block}
-.businessrow>div+div{margin-top:10px}
-.card{padding:18px}
-h1{font-size:25px}
+/* LOGO EDITOR */
+.logo-editor{
+  margin-top:18px;
+  padding:18px;
+  border:1px solid #eee;
+  border-radius:14px;
+  background:#fafafa;
+}
+.logo-editor-frame{
+  width:144px;
+  height:144px;
+  margin:15px auto;
+  border-radius:50%;
+  overflow:hidden;
+  background:#eee;
+  border:3px solid white;
+  box-shadow:0 2px 12px #0002;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.logo-preview{
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  transform-origin:center center;
+  display:none;
+}
+.logo-placeholder{
+  color:#888;
+  font-size:13px;
+  text-align:center;
+}
+.control-row{margin-top:16px}
+.control-row label{display:flex;justify-content:space-between}
+.control-row input[type=range]{padding:0;accent-color:#6750e8}
+.control-help{
+  font-size:12px;
+  color:#777;
+  margin-top:5px;
+}
+@media(max-width:500px){
+  body{padding:12px}
+  .card{padding:16px}
 }
 </style>
 </head>
 
 <body>
-<div class="wrap">
+<div class="container">
 
-<p class="section-kicker">Nitin Creatives · Control Center</p>
-<h1>Master Links</h1>
-<p class="muted">Manage your business profiles, logos and customer links from one dashboard.</p>
+<header>
+  <h1>Master Link Admin</h1>
+  <p class="subtitle">Manage your business pages</p>
+</header>
 
-<section class="card" id="loginCard">
-<h2>Admin Login</h2>
-<label>Email</label>
-<input id="email" type="email" placeholder="Enter admin email">
-<label>Password</label>
-<input id="password" type="password" placeholder="Enter password">
-<button class="btn" id="loginBtn">Sign In</button>
-<p id="loginStatus" class="muted"></p>
+<!-- LOGIN -->
+<section class="card" id="loginSection">
+  <h2>Admin Login</h2>
+
+  <label>Email</label>
+  <input type="email" id="email" placeholder="Enter admin email">
+
+  <label>Password</label>
+  <input type="password" id="password" placeholder="Enter password">
+
+  <div class="actions">
+    <button id="loginBtn">Login</button>
+  </div>
+
+  <p class="status" id="loginStatus"></p>
 </section>
 
+<!-- DASHBOARD -->
 <div id="dashboard" class="hidden">
 
-<section class="card">
-<h2>Your Businesses</h2>
-<button class="btn light" id="logoutBtn">Sign Out</button>
-<div id="businessList">Loading businesses...</div>
-</section>
+  <section class="card">
+    <div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap">
+      <div>
+        <h2>Dashboard</h2>
+        <p class="muted">Manage all your business links</p>
+      </div>
+      <button class="dark" id="logoutBtn">Logout</button>
+    </div>
+  </section>
 
-<section class="card">
-<h2 id="editorTitle">Create a New Business</h2>
+  <!-- BUSINESS FORM -->
+  <section class="card">
+    <h2 id="formTitle">Add New Business</h2>
 
-<label>Business Name</label>
-<input id="businessName" placeholder="Maharani Beauty Parlour">
+    <label>Business Name *</label>
+    <input id="businessName" placeholder="Example: Maharani Beauty Parlour">
 
-<label>Short Link ID</label>
-<input id="slug" placeholder="maharani-beauty-parlour">
-<p class="muted">Use lowercase letters, numbers and hyphens.</p>
+    <label>Business Slug *</label>
+    <input id="slug" placeholder="maharani-beauty-parlour">
 
-<label>Business Description</label>
-<textarea id="description" placeholder="Write about your business"></textarea>
+    <label>Description</label>
+    <textarea id="description" placeholder="Write about your business"></textarea>
 
-<label>Business Logo</label>
-<input id="logoFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
-<p class="muted">JPG, PNG or WEBP. Maximum size: 2 MB. Images are hosted on Cloudinary.</p>
+    <label>Google Review Link</label>
+    <input id="googleUrl" placeholder="https://...">
 
-<div id="logoEditor" class="logo-editor hidden">
+    <label>Instagram Link</label>
+    <input id="instagramUrl" placeholder="https://instagram.com/...">
 
-<div class="adjust-title">Logo Adjust Editor</div>
+    <label>Google Maps Link</label>
+    <input id="mapUrl" placeholder="https://maps.google.com/...">
 
-<div class="logo-preview-frame">
-<img id="logoPreview" class="logo-preview" alt="Business logo preview">
+    <label>WhatsApp Number</label>
+    <input id="whatsapp" placeholder="91XXXXXXXXXX">
+
+    <label>Business Logo</label>
+    <input type="file" id="logoFile" accept="image/*">
+    <p class="control-help">Maximum image size: 2 MB</p>
+
+    <!-- LOGO EDITOR -->
+    <div class="logo-editor">
+      <h2 style="text-align:center;margin-bottom:5px">Adjust Your Logo</h2>
+      <p class="muted" style="text-align:center">Preview your logo before saving</p>
+
+      <div class="logo-editor-frame" id="logoPreviewFrame">
+        <span class="logo-placeholder" id="logoPlaceholder">Logo Preview</span>
+        <img id="logoPreview" class="logo-preview" alt="Logo preview">
+      </div>
+
+      <div class="control-row">
+        <label>
+          <span>Zoom</span>
+          <span id="zoomValue">100%</span>
+        </label>
+        <input type="range" id="logoZoom" min="50" max="200" value="100">
+      </div>
+
+      <div class="control-row">
+        <label>
+          <span>Move Left / Right</span>
+          <span id="xValue">0</span>
+        </label>
+        <input type="range" id="logoX" min="-60" max="60" value="0">
+      </div>
+
+      <div class="control-row">
+        <label>
+          <span>Move Up / Down</span>
+          <span id="yValue">0</span>
+        </label>
+        <input type="range" id="logoY" min="-60" max="60" value="0">
+      </div>
+
+      <div class="actions">
+        <button type="button" class="secondary" id="resetLogo">Reset Adjustments</button>
+        <button type="button" id="saveLogoAdjust">Save Logo Adjustments</button>
+      </div>
+
+      <p class="control-help">
+        Adjustments are saved with the business profile.
+      </p>
+    </div>
+
+    <div class="actions">
+      <button id="saveProfile">Save Business Profile</button>
+      <button class="secondary" id="clearForm">Clear Form</button>
+    </div>
+
+    <p class="status" id="formStatus"></p>
+  </section>
+
+  <!-- BUSINESS LIST -->
+  <section class="card">
+    <h2>All Businesses</h2>
+    <div id="businessList">
+      <p class="muted">Loading businesses...</p>
+    </div>
+    <p class="status" id="listStatus"></p>
+  </section>
+
 </div>
-
-<p class="editor-hint">Adjust your logo inside the circular frame. Preview updates instantly.</p>
-
-<div class="adjust-control">
-<label>Zoom <span id="zoomValue">100%</span></label>
-<input id="logoZoom" type="range" min="100" max="250" value="100">
-</div>
-
-<div class="adjust-control">
-<label>Horizontal Position <span id="xValue">0</span></label>
-<input id="logoX" type="range" min="-50" max="50" value="0">
-</div>
-
-<div class="adjust-control">
-<label>Vertical Position <span id="yValue">0</span></label>
-<input id="logoY" type="range" min="-50" max="50" value="0">
-</div>
-
-<div class="adjust-buttons">
-<button class="btn light" id="resetLogo" type="button">Reset Adjustments</button>
-<button class="btn light" id="removeLogo" type="button">Remove Logo</button>
-</div>
-
-</div>
-
-<div class="grid">
-<div>
-<label>Google Review URL</label>
-<input id="googleUrl" type="url" placeholder="https://...">
-</div>
-<div>
-<label>Instagram URL</label>
-<input id="instagramUrl" type="url" placeholder="https://instagram.com/...">
-</div>
-</div>
-
-<label>Google Maps Location URL</label>
-<input id="mapUrl" type="url" placeholder="https://maps.app.goo.gl/... or Google Maps link">
-<p class="muted">Paste the business location or directions link copied from Google Maps.</p>
-
-<label>WhatsApp Number (country code + number)</label>
-<input id="whatsapp" inputmode="numeric" placeholder="919876543210">
-
-<button class="btn" id="saveProfile">Save Business Profile</button>
-<button class="btn light" id="newBusiness">Create Another</button>
-
-<p id="profileStatus" class="muted"></p>
-</section>
-
-<section class="card">
-<h2>Generate Master Link</h2>
-<p class="muted">Generate a unique shareable link for the selected business.</p>
-<div id="selectedLink" class="muted">Save or select a business first.</div>
-
-<button class="btn" id="makeLink">Generate Link</button>
-<input id="generatedLink" class="hidden" type="text" readonly>
-
-<button class="btn light hidden" id="copyLink">Copy Link</button>
-<button class="btn light hidden" id="openLink">Open Link</button>
-<p id="linkStatus" class="muted"></p>
-</section>
-
-</div>
-
-<p class="powered">Powered by <strong>Nitin Creatives</strong></p>
 </div>
 
 <script type="module" src="./js/admin.js"></script>
