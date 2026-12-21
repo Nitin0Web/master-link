@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#090d17">
+  <title>Business Links</title>
+  <script>const p=new URLSearchParams(location.search);if(!p.get("b"))location.replace("./admin.html");</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{color-scheme:dark;--bg:#090d17;--panel:rgba(16,22,38,.72);--line:rgba(255,255,255,.14);--muted:#b4bdd0;--text:#f7f8fc;--accent:#9b8cff}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;padding:42px 16px 26px;background:radial-gradient(ellipse at 50% -15%,#34315f 0,transparent 48%),radial-gradient(ellipse at 100% 65%,#142c3b 0,transparent 38%),var(--bg);color:var(--text);font:15px 'DM Sans',sans-serif;display:flex;flex-direction:column;align-items:center;overflow-x:hidden}
+    .tubes-bg{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0;opacity:0;transition:opacity .9s ease;touch-action:pan-y}
+    .bg-scrim{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,rgba(9,13,23,.18) 0,rgba(9,13,23,.52) 100%)}
+    .shell{position:relative;z-index:10;width:100%;max-width:470px;margin:auto}
+    .panel{position:relative;overflow:hidden;background:linear-gradient(145deg,rgba(20,27,46,.72),rgba(10,15,26,.8));border:1px solid var(--line);border-radius:30px;padding:34px 27px 25px;box-shadow:0 28px 90px rgba(0,0,0,.62),inset 0 1px 0 rgba(255,255,255,.08);backdrop-filter:blur(22px) saturate(145%);-webkit-backdrop-filter:blur(22px) saturate(145%)}
+    .panel:before{content:"";position:absolute;inset:0 15% auto;height:1px;background:linear-gradient(90deg,transparent,#c7bfff,transparent)}
+    .brand{text-align:center}
+    .logo{width:112px;height:112px;object-fit:cover;border-radius:50%;margin:0 auto 18px;display:block;background:#fff;background-clip:padding-box;border:3px solid rgba(255,255,255,.22);box-shadow:0 14px 36px rgba(0,0,0,.48),0 0 0 4px rgba(155,140,255,.22)}
+    .mark{margin:0 auto 18px;width:96px;height:96px;border-radius:50%;background:linear-gradient(135deg,#a99aff,#6255bd);color:white;display:grid;place-items:center;font:800 36px Manrope,sans-serif;box-shadow:0 14px 36px #7666dd55,0 0 0 4px rgba(155,140,255,.22)}
+    h1{font:800 27px Manrope,sans-serif;letter-spacing:-.8px;margin:0 0 9px;text-shadow:0 2px 14px rgba(0,0,0,.4)}
+    .muted{color:var(--muted);line-height:1.65;font-size:14px;margin:0 auto;max-width:340px}
+    .eyebrow{font-size:10px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:#c3b9ff;margin:0 0 12px}
+    .links{display:grid;gap:12px;margin:30px 0 4px}
+    .link{min-height:62px;padding:15px 17px;border:1px solid rgba(255,255,255,.12);border-radius:17px;text-decoration:none;color:var(--text);font-weight:700;display:flex;gap:14px;align-items:center;background:rgba(255,255,255,.06);transition:transform .2s,border-color .2s,background .2s,box-shadow .2s}
+    .link:hover{transform:translateY(-2px);border-color:#a89aff;background:rgba(155,140,255,.16);box-shadow:0 10px 26px rgba(0,0,0,.28)}
+    .brand-icon{width:25px;height:25px;object-fit:contain;flex:0 0 25px;display:grid;place-items:center}
+    .arrow{margin-left:auto;font-size:23px;color:#b8c1d4}
+    .map-link{background:linear-gradient(110deg,rgba(116,99,220,.28),rgba(255,255,255,.05));border-color:rgba(169,154,255,.32)}
+    .hidden{display:none!important}
+    .error{padding:14px;background:rgba(87,43,53,.88);border:1px solid #9c5361;border-radius:13px;color:#ffe1e6;margin-top:20px;font-size:13px}
+    .footer{text-align:center;color:#939eb4;font-size:12px;margin:22px 0 0;letter-spacing:.25px;text-shadow:0 1px 10px rgba(0,0,0,.7)}
+    .footer strong{color:#cdc4ff;font-weight:700}
+    .footer .spark{color:#a89aff;margin:0 5px}
+    .glow-hint{margin:8px 0 0;font-size:11px;color:rgba(195,204,222,.68);letter-spacing:.3px}
+    .fade{animation:rise .55s ease both}
+    @keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+    @media(max-width:420px){body{padding:20px 12px}.panel{padding:29px 19px 22px;border-radius:25px}h1{font-size:24px}.logo{width:100px;height:100px}.mark{width:88px;height:88px;font-size:32px}}
+  </style>
+</head>
+<body>
+  <canvas id="tubesCanvas" class="tubes-bg" aria-hidden="true"></canvas>
+  <div class="bg-scrim" aria-hidden="true"></div>
+  <div class="shell fade">
+    <main class="panel">
+      <header class="brand">
+        <p class="eyebrow">WELCOME</p>
+        <img id="businessLogo" class="logo hidden" alt="Business logo">
+        <div class="mark" id="mark">B</div>
+        <h1 id="businessName">Business Links</h1>
+        <p class="muted" id="description">Connect with our business.</p>
+      </header>
+      <div id="missing" class="error hidden">This business link is missing or unavailable. Please check the URL.</div>
+      <nav class="links">
+        <a class="link hidden" id="googleLink" target="_blank" rel="noopener"><img class="brand-icon" src="https://cdn.simpleicons.org/google/4285F4" alt="">Google Reviews <span class="arrow">›</span></a>
+        <a class="link hidden" id="whatsappLink" target="_blank" rel="noopener"><img class="brand-icon" src="https://cdn.simpleicons.org/whatsapp/25D366" alt="">Chat on WhatsApp <span class="arrow">›</span></a>
+        <a class="link hidden" id="instagramLink" target="_blank" rel="noopener"><img class="brand-icon" src="https://cdn.simpleicons.org/instagram/E4405F" alt="">Follow on Instagram <span class="arrow">›</span></a>
+        <a class="link map-link hidden" id="mapLink" target="_blank" rel="noopener"><span class="brand-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 2.25C7.996 2.25 4.75 5.496 4.75 9.5c0 5.38 7.25 12.25 7.25 12.25s7.25-6.87 7.25-12.25c0-4.004-3.246-7.25-7.25-7.25Z" fill="#B8ADFF"/><circle cx="12" cy="9.5" r="2.75" fill="#131B2C"/></svg></span>Get Directions <span class="arrow">›</span></a>
+      </nav>
+    </main>
+    <footer class="footer">
+      Powered by <strong>Nitin Creatives</strong><span class="spark">✦</span>
+      <p class="glow-hint">Move cursor or tap background to shift glow</p>
+    </footer>
+  </div>
+  <script type="module" src="./js/public.js"></script>
+</body>
+</html>

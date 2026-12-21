@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Master Links | Nitin Creatives Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 38px 16px;
+      background: radial-gradient(ellipse at 12% 0, #28264a 0, transparent 36%), #0a0e18;
+      color: #f5f6fb;
+      font: 15px 'DM Sans', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    .tubes-bg {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 0;
+      opacity: 0;
+      transition: opacity .8s ease;
+      pointer-events: none;
+    }
+    .bg-scrim {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background: radial-gradient(ellipse at 50% 0, rgba(10, 14, 24, .35) 0, rgba(10, 14, 24, .68) 100%);
+    }
+    .wrap { position: relative; z-index: 10; max-width: 900px; margin: auto; }
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .bg-toggle {
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, .16);
+      background: rgba(15, 22, 36, .68);
+      backdrop-filter: blur(10px);
+      color: #b4bdd0;
+      font: 700 11px 'DM Sans', sans-serif;
+      letter-spacing: .3px;
+      cursor: pointer;
+      transition: border-color .18s, color .18s, background .18s;
+    }
+    .bg-toggle:hover { border-color: #a89aff; color: #fff; }
+    .bg-toggle.is-on {
+      border-color: rgba(169, 154, 255, .45);
+      background: rgba(116, 99, 220, .24);
+      color: #e4ddff;
+    }
+    h1 { font: 800 30px Manrope, sans-serif; letter-spacing: -0.8px; margin: 0 0 7px; }
+    h2 { font: 700 18px Manrope, sans-serif; margin: 0 0 15px; }
+    .wrap > p { margin: 0 0 23px; }
+    .card {
+      background: linear-gradient(145deg, rgba(20, 28, 46, .82), rgba(12, 18, 30, .86));
+      border: 1px solid rgba(255, 255, 255, .12);
+      border-radius: 21px;
+      padding: 23px;
+      margin: 15px 0;
+      box-shadow: 0 16px 45px rgba(0, 0, 0, .38);
+      backdrop-filter: blur(16px) saturate(130%);
+      -webkit-backdrop-filter: blur(16px) saturate(130%);
+    }
+    #loginCard { max-width: 520px; }
+    label {
+      display: block;
+      color: #cbd3e3;
+      font-weight: 700;
+      font-size: 12px;
+      margin: 14px 0 7px;
+    }
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    input[type="url"],
+    input[type="file"],
+    input:not([type]),
+    textarea {
+      width: 100%;
+      padding: 13px 14px;
+      border: 1px solid rgba(255, 255, 255, .13);
+      border-radius: 12px;
+      background: #0d1422;
+      color: #f7f8fc;
+      font: inherit;
+      outline: none;
+    }
+    input:focus, textarea:focus {
+      border-color: #9c8eff;
+      box-shadow: 0 0 0 3px #9c8eff22;
+    }
+    input::placeholder, textarea::placeholder { color: #718099; }
+    textarea { min-height: 82px; resize: vertical; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; }
+    .muted { font-size: 13px; color: #9aa6bc; line-height: 1.55; margin: 6px 0 0; }
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .card-head h2 { margin: 0; }
+    .btn {
+      padding: 12px 17px;
+      border: 1px solid transparent;
+      border-radius: 11px;
+      background: linear-gradient(110deg, #a89aff, #7667d4);
+      color: white;
+      font: 800 14px 'DM Sans', sans-serif;
+      cursor: pointer;
+      margin: 12px 7px 0 0;
+      transition: transform .18s, filter .18s;
+    }
+    .btn:hover { transform: translateY(-1px); filter: brightness(1.08); }
+    .btn:disabled { opacity: .5; cursor: wait; transform: none; }
+    .btn.sm { padding: 8px 13px; font-size: 12px; border-radius: 9px; margin: 0; }
+    .light { background: #222d43; color: #e5e9f3; border-color: #ffffff18; }
+    .danger { background: #713744; color: #ffe5e8; }
+    .hidden { display: none !important; }
+    .status { color: #9de0b0; font-size: 13px; }
+    .err { color: #ff9da9; font-size: 13px; }
+
+    /* Business list */
+    .businessrow {
+      border: 1px solid rgba(255, 255, 255, .1);
+      border-radius: 14px;
+      padding: 13px 14px;
+      margin: 10px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: #ffffff05;
+    }
+    .biz-info { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .biz-thumb {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      object-fit: cover;
+      flex: 0 0 44px;
+      background: #fff;
+      border: 2px solid rgba(255, 255, 255, .16);
+    }
+    .biz-thumb-mark {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      flex: 0 0 44px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, #a99aff, #6255bd);
+      color: #fff;
+      font: 800 16px Manrope, sans-serif;
+    }
+    .biz-text { min-width: 0; }
+    .biz-title { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .businessrow small { display: block; color: #9aa6bc; word-break: break-all; margin-top: 3px; font-size: 12px; }
+    .biz-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; flex-shrink: 0; }
+    .biz-actions .btn { margin: 0; padding: 9px 14px; font-size: 13px; }
+    .biz-actions a { color: #c1b8ff; font-size: 13px; text-decoration: none; font-weight: 600; padding: 0 4px; }
+    .biz-actions a:hover { text-decoration: underline; }
+    .badge {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .5px;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+    .badge.active { background: rgba(65, 195, 120, .16); color: #8ee6b2; border: 1px solid rgba(65, 195, 120, .3); }
+    .badge.paused { background: rgba(255, 168, 92, .16); color: #ffd1a6; border: 1px solid rgba(255, 168, 92, .3); }
+
+    /* Circular logo preview & adjuster */
+    .logo-box {
+      margin-top: 12px;
+      padding: 16px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, .1);
+      background: rgba(9, 13, 23, .65);
+    }
+    .logo-preview-wrap {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .logo-preview {
+      width: 112px;
+      height: 112px;
+      object-fit: cover;
+      border-radius: 50%;
+      border: 3px solid rgba(255, 255, 255, .2);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, .4), 0 0 0 4px rgba(155, 140, 255, .18);
+      background: #fff;
+      background-clip: padding-box;
+      flex: 0 0 112px;
+    }
+    .logo-preview-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .logo-preview-actions .btn { margin: 0; }
+
+    .cropper-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+    .crop-stage {
+      width: 224px;
+      height: 224px;
+      border-radius: 50%;
+      overflow: hidden;
+      position: relative;
+      border: 3px solid rgba(184, 173, 255, .75);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, .5), 0 0 0 5px rgba(155, 140, 255, .18);
+      background-image:
+        linear-gradient(45deg, #252f45 25%, transparent 25%),
+        linear-gradient(-45deg, #252f45 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #252f45 75%),
+        linear-gradient(-45deg, transparent 75%, #252f45 75%);
+      background-size: 18px 18px;
+      background-position: 0 0, 0 9px, 9px -9px, -9px 0;
+      background-color: #171f30;
+      touch-action: none;
+      user-select: none;
+    }
+    #cropCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+      touch-action: none;
+    }
+    #cropCanvas.dragging { cursor: grabbing; }
+    .crop-controls {
+      width: 100%;
+      max-width: 380px;
+      display: grid;
+      gap: 12px;
+    }
+    .crop-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .crop-row > span { font-size: 12px; font-weight: 700; color: #cbd3e3; white-space: nowrap; }
+    .crop-row input[type="range"] {
+      flex: 1;
+      accent-color: #9b8cff;
+      cursor: pointer;
+    }
+    .zoom-val {
+      min-width: 44px;
+      text-align: right;
+      font-size: 12px;
+      font-weight: 700;
+      color: #c1b8ff;
+    }
+    .bg-swatches { display: flex; gap: 8px; flex-wrap: wrap; }
+    .swatch {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, .15);
+      background: #141c2d;
+      color: #d7deee;
+      font: 700 12px 'DM Sans', sans-serif;
+      cursor: pointer;
+    }
+    .swatch i {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      display: inline-block;
+      border: 1px solid rgba(255, 255, 255, .3);
+    }
+    .swatch.white i { background: #ffffff; }
+    .swatch.dark i { background: #111827; }
+    .swatch.transparent i {
+      background-image: linear-gradient(45deg, #64748b 25%, transparent 25%),
+        linear-gradient(-45deg, #64748b 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #64748b 75%),
+        linear-gradient(-45deg, transparent 75%, #64748b 75%);
+      background-size: 8px 8px;
+      background-position: 0 0, 0 4px, 4px -4px, -4px 0;
+      background-color: #1e293b;
+    }
+    .swatch.active {
+      border-color: #a89aff;
+      background: rgba(155, 140, 255, .2);
+      color: #fff;
+    }
+    .crop-btns {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .crop-hint { text-align: center; font-size: 12px; color: #9aa6bc; margin: 0; }
+
+    /* Active toggle */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, .1);
+      background: rgba(255, 255, 255, .03);
+      cursor: pointer;
+    }
+    .toggle-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: #9b8cff;
+      cursor: pointer;
+      margin: 0;
+    }
+    .toggle-row span { font-size: 13px; color: #e2e8f5; font-weight: 600; }
+
+    .section-kicker {
+      color: #b6aaff;
+      font-size: 10px;
+      letter-spacing: 1.8px;
+      font-weight: 800;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .powered { margin-top: 25px; text-align: center; color: #76829a; font-size: 12px; }
+    .powered strong { color: #c1b8ff; }
+    #generatedLink { margin-top: 12px; }
+    #selectedLink a { color: #c1b8ff; word-break: break-all; }
+
+    @media (max-width: 600px) {
+      body { padding: 24px 12px; }
+      .grid { grid-template-columns: 1fr; }
+      .businessrow { flex-direction: column; align-items: stretch; }
+      .biz-actions { justify-content: flex-start; }
+      .card { padding: 18px; }
+      h1 { font-size: 25px; }
+      .crop-row { flex-wrap: wrap; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="tubesCanvas" class="tubes-bg" aria-hidden="true"></canvas>
+  <div class="bg-scrim" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="top-bar">
+      <div>
+        <p class="section-kicker">Nitin Creatives · Control Center</p>
+        <h1>Master Links</h1>
+      </div>
+      <button id="bgToggle" class="bg-toggle" type="button" aria-pressed="true">✦ 3D BG: On</button>
+    </div>
+    <p class="muted">Manage your business profiles, circular logos and customer links from one dashboard.</p>
+
+    <section class="card" id="loginCard">
+      <h2>Admin Login</h2>
+      <form id="loginForm" novalidate>
+        <label for="email">Email</label>
+        <input id="email" type="email" autocomplete="username" placeholder="Enter admin email" required>
+        <label for="password">Password</label>
+        <input id="password" type="password" autocomplete="current-password" placeholder="Enter password" required>
+        <button class="btn" id="loginBtn" type="submit">Sign In</button>
+      </form>
+      <p id="loginStatus" class="muted"></p>
+    </section>
+
+    <div id="dashboard" class="hidden">
+      <section class="card">
+        <div class="card-head">
+          <h2>Your Businesses</h2>
+          <button class="btn light sm" id="logoutBtn" type="button">Sign Out</button>
+        </div>
+        <div id="businessList">Loading businesses...</div>
+      </section>
+
+      <section class="card">
+        <h2 id="editorTitle">Create a New Business</h2>
+
+        <label for="businessName">Business Name</label>
+        <input id="businessName" type="text" placeholder="Maharani Beauty Parlour">
+
+        <label for="slug">Short Link ID</label>
+        <input id="slug" type="text" placeholder="maharani-beauty-parlour">
+        <p class="muted">Use 2–70 lowercase letters, numbers and hyphens.</p>
+
+        <label for="description">Business Description</label>
+        <textarea id="description" placeholder="Write about your business"></textarea>
+
+        <label for="logoFile">Business Logo (Circular)</label>
+        <input id="logoFile" type="file" accept="image/png,image/jpeg,image/webp">
+        <p class="muted">JPG, PNG or WEBP. Max 2 MB. After picking a logo, drag and zoom to fit it inside the circle.</p>
+
+        <div id="logoBox" class="logo-box hidden">
+          <div id="logoPreviewWrap" class="logo-preview-wrap hidden">
+            <img id="logoPreview" class="logo-preview" alt="Business logo preview">
+            <div class="logo-preview-actions">
+              <button class="btn light sm" id="adjustLogoBtn" type="button">Adjust Logo</button>
+              <button class="btn danger sm" id="removeLogo" type="button">Remove Logo</button>
+            </div>
+          </div>
+
+          <div id="logoCropper" class="cropper-wrap hidden">
+            <div class="crop-stage">
+              <canvas id="cropCanvas" width="224" height="224" aria-label="Circular logo cropper"></canvas>
+            </div>
+            <div class="crop-controls">
+              <div class="crop-row">
+                <span>Zoom</span>
+                <input id="cropZoom" type="range" min="0.4" max="3" step="0.01" value="1">
+                <span id="cropZoomVal" class="zoom-val">100%</span>
+              </div>
+              <div class="crop-row">
+                <span>Background</span>
+                <div class="bg-swatches" role="group" aria-label="Logo background">
+                  <button type="button" class="swatch white active" data-bg="#ffffff"><i></i>White</button>
+                  <button type="button" class="swatch dark" data-bg="#111827"><i></i>Dark</button>
+                  <button type="button" class="swatch transparent" data-bg="transparent"><i></i>None</button>
+                </div>
+              </div>
+              <div class="crop-btns">
+                <button class="btn light sm" id="cropFit" type="button">Fit</button>
+                <button class="btn light sm" id="cropFill" type="button">Fill</button>
+                <button class="btn light sm" id="cropCenter" type="button">Center</button>
+                <button class="btn light sm" id="cropCancel" type="button">Cancel</button>
+                <button class="btn danger sm" id="cropRemove" type="button">Remove Logo</button>
+              </div>
+              <p class="crop-hint">Drag inside the circle to move, slide or scroll to zoom. Cropped version uploads when you save.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid">
+          <div>
+            <label for="googleUrl">Google Review URL</label>
+            <input id="googleUrl" type="url" placeholder="https://...">
+          </div>
+          <div>
+            <label for="instagramUrl">Instagram URL</label>
+            <input id="instagramUrl" type="url" placeholder="https://instagram.com/...">
+          </div>
+        </div>
+
+        <label for="mapUrl">Google Maps Location URL</label>
+        <input id="mapUrl" type="url" placeholder="https://maps.app.goo.gl/... or Google Maps link">
+        <p class="muted">Paste the business location or directions link copied from Google Maps.</p>
+
+        <label for="whatsapp">WhatsApp Number (country code + number)</label>
+        <input id="whatsapp" type="text" inputmode="numeric" placeholder="919876543210">
+
+        <label class="toggle-row" for="activeToggle">
+          <input id="activeToggle" type="checkbox" checked>
+          <span>Business page is active (visible to customers)</span>
+        </label>
+
+        <button class="btn" id="saveProfile" type="button">Save Business Profile</button>
+        <button class="btn light" id="newBusiness" type="button">Create Another</button>
+        <p id="profileStatus" class="muted"></p>
+      </section>
+
+      <section class="card">
+        <h2>Generate Master Link</h2>
+        <p class="muted">Generate a unique shareable link for the selected business.</p>
+        <div id="selectedLink" class="muted">Save or select a business first.</div>
+        <button class="btn" id="makeLink" type="button">Generate Link</button>
+        <input id="generatedLink" class="hidden" type="text" readonly>
+        <button class="btn light hidden" id="copyLink" type="button">Copy Link</button>
+        <button class="btn light hidden" id="openLink" type="button">Open Link</button>
+        <p id="linkStatus" class="muted"></p>
+      </section>
+    </div>
+
+    <p class="powered">Powered by <strong>Nitin Creatives</strong></p>
+  </div>
+  <script type="module" src="./js/admin.js"></script>
+</body>
+</html>
